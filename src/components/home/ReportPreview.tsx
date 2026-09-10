@@ -8,10 +8,10 @@ import {
   useMotionValue,
   useTransform,
 } from "framer-motion";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkles, Zap } from "lucide-react";
 import Container from "@/utils/Container";
 import Eyebrow from "./Eyebrow";
-import { fadeUp, scaleIn, staggerContainer, viewportOnce } from "./motion";
+import { fadeUp, scaleIn, staggerContainer, staggerFast, viewportOnce } from "./motion";
 
 const includes = [
   "A single readiness score, benchmarked against thousands of real outcomes.",
@@ -32,7 +32,7 @@ const CountUp = ({ to }: { to: number }) => {
   useEffect(() => {
     if (!inView) return;
     const controls = animate(count, to, {
-      duration: 1.4,
+      duration: 1.6,
       ease: [0.22, 1, 0.36, 1],
     });
     return controls.stop;
@@ -47,9 +47,19 @@ const SCORE = 87;
 
 const ReportPreview = () => {
   return (
-    <section className="bg-cream py-20 md:py-28">
-      <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <section className="relative overflow-hidden bg-cream py-20 md:py-28">
+      {/* Subtle background texture */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-30"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 60% 50% at 90% 50%, rgba(8,140,106,0.07) 0%, transparent 65%)",
+        }}
+      />
+
+      <Container className="relative">
+        <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           {/* Left: copy */}
           <motion.div
             initial="hidden"
@@ -74,25 +84,29 @@ const ReportPreview = () => {
               honest picture — the kind you can actually build a plan around.
             </motion.p>
 
-            <motion.ul variants={fadeUp} className="mt-8 space-y-4">
-              {includes.map((item) => (
-                <li key={item} className="flex items-start gap-3">
+            <motion.ul variants={staggerFast} initial="hidden" whileInView="show" viewport={viewportOnce} className="mt-8 space-y-3.5">
+              {includes.map((item, i) => (
+                <motion.li
+                  key={item}
+                  variants={fadeUp}
+                  className="flex items-start gap-3.5 rounded-xl border border-ink/6 bg-white px-4 py-3.5 shadow-sm"
+                >
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                   <span className="text-sm leading-relaxed text-ink/70">
                     {item}
                   </span>
-                </li>
+                </motion.li>
               ))}
             </motion.ul>
 
             <motion.a
               variants={fadeUp}
               href="#assessments"
-              whileHover={{ scale: 1.03 }}
+              whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className="group mt-9 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-ink/20 transition-colors hover:bg-ink-800"
+              className="group mt-9 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-ink/25 transition-all hover:bg-ink-700"
             >
               Generate your report
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -107,53 +121,77 @@ const ReportPreview = () => {
             variants={scaleIn}
             className="relative"
           >
-            <div className="relative overflow-hidden rounded-[28px] bg-ink p-8 shadow-2xl shadow-ink/30 ring-1 ring-white/10">
-              <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/25 blur-3xl" />
+            <div
+              className="relative overflow-hidden rounded-[28px] p-8 shadow-2xl shadow-ink/35 ring-1 ring-white/10"
+              style={{
+                background: "linear-gradient(145deg, #1a2035 0%, #0f1520 60%, #091812 100%)",
+              }}
+            >
+              {/* Ambient glows */}
+              <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
+              <div className="absolute -bottom-16 left-8 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
 
               <div className="relative flex items-center justify-between">
                 <div className="flex items-center gap-2 text-white/70">
                   <Sparkles className="h-4 w-4 text-primary" />
-                  <span className="text-xs font-semibold uppercase tracking-[0.18em]">
+                  <span className="text-xs font-semibold uppercase tracking-[0.2em]">
                     Readiness Report
                   </span>
                 </div>
-                <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white/70">
+                <span className="rounded-full border border-white/10 bg-white/8 px-3 py-1 text-[11px] font-medium text-white/65">
                   Career Path Finder
                 </span>
               </div>
 
-              {/* Gauge */}
-              <div className="relative mx-auto mt-8 flex h-44 w-44 items-center justify-center">
+              {/* Score gauge */}
+              <div className="relative mx-auto mt-8 flex h-48 w-48 items-center justify-center">
                 <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+                  {/* Track */}
                   <circle
-                    cx="50"
-                    cy="50"
-                    r={RADIUS}
+                    cx="50" cy="50" r={RADIUS}
                     fill="none"
-                    stroke="rgba(255,255,255,0.1)"
-                    strokeWidth="6"
+                    stroke="rgba(255,255,255,0.08)"
+                    strokeWidth="7"
                   />
+                  {/* Glow ring (larger, blurred) */}
                   <motion.circle
-                    cx="50"
-                    cy="50"
-                    r={RADIUS}
+                    cx="50" cy="50" r={RADIUS}
                     fill="none"
-                    stroke="#088c6a"
-                    strokeWidth="6"
+                    stroke="rgba(8,140,106,0.2)"
+                    strokeWidth="14"
                     strokeLinecap="round"
                     strokeDasharray={CIRC}
                     initial={{ strokeDashoffset: CIRC }}
                     whileInView={{ strokeDashoffset: CIRC * (1 - SCORE / 100) }}
-                    viewport={{ once: true, amount: 0.6 }}
-                    transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ filter: "drop-shadow(0 0 6px rgba(8,140,106,0.6))" }}
+                    viewport={{ once: true, amount: 0.5 }}
+                    transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
                   />
+                  {/* Main arc */}
+                  <motion.circle
+                    cx="50" cy="50" r={RADIUS}
+                    fill="none"
+                    stroke="url(#scoreGrad)"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    strokeDasharray={CIRC}
+                    initial={{ strokeDashoffset: CIRC }}
+                    whileInView={{ strokeDashoffset: CIRC * (1 - SCORE / 100) }}
+                    viewport={{ once: true, amount: 0.5 }}
+                    transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ filter: "drop-shadow(0 0 8px rgba(8,140,106,0.7))" }}
+                  />
+                  <defs>
+                    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#4dffc6" />
+                      <stop offset="100%" stopColor="#088c6a" />
+                    </linearGradient>
+                  </defs>
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-display text-4xl font-semibold text-white">
+                  <span className="font-display text-5xl font-semibold text-white">
                     <CountUp to={SCORE} />
                   </span>
-                  <span className="mt-1 text-[11px] uppercase tracking-[0.18em] text-primary">
+                  <span className="mt-1 text-[11px] uppercase tracking-[0.2em] text-primary">
                     Strategic Architect
                   </span>
                 </div>
@@ -162,50 +200,70 @@ const ReportPreview = () => {
               {/* Strengths / gaps */}
               <div className="relative mt-8 grid grid-cols-2 gap-5">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">
                     Strengths
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {strengths.map((s) => (
-                      <span
+                    {strengths.map((s, i) => (
+                      <motion.span
                         key={s}
-                        className="rounded-full bg-primary/20 px-2.5 py-1 text-xs font-medium text-primary"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.8 + i * 0.12, type: "spring", stiffness: 240, damping: 18 }}
+                        className="rounded-full bg-primary/25 px-2.5 py-1 text-xs font-medium text-primary"
                       >
                         {s}
-                      </span>
+                      </motion.span>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">
                     Gaps to close
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {gaps.map((g) => (
-                      <span
+                    {gaps.map((g, i) => (
+                      <motion.span
                         key={g}
-                        className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/70"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 1.0 + i * 0.12, type: "spring", stiffness: 240, damping: 18 }}
+                        className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/60"
                       >
                         {g}
-                      </span>
+                      </motion.span>
                     ))}
                   </div>
                 </div>
               </div>
 
               {/* Next step */}
-              <div className="relative mt-7 flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
+              <div className="relative mt-7 flex items-center gap-3 overflow-hidden rounded-2xl border border-white/8 bg-white/6 px-4 py-4">
+                {/* Left accent bar */}
+                <div className="absolute inset-y-0 left-0 w-0.5 rounded-l-2xl bg-primary glow-pulse" />
+                <div className="pl-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">
                     Your next step
                   </p>
-                  <p className="mt-0.5 text-sm text-white/85">
+                  <p className="mt-0.5 text-sm text-white/80">
                     Run three informational interviews this month.
                   </p>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
+                <Zap className="ml-auto h-4 w-4 shrink-0 text-primary" />
               </div>
             </div>
+
+            {/* Floating badge */}
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -right-4 -top-4 flex items-center gap-2 glass-card-light rounded-2xl px-4 py-2.5 shadow-xl"
+            >
+              <Sparkles className="h-4 w-4 text-primary" />
+              <span className="text-xs font-semibold text-ink">AI-powered analysis</span>
+            </motion.div>
           </motion.div>
         </div>
       </Container>

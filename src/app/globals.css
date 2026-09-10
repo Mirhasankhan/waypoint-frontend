@@ -6,6 +6,17 @@
   color-scheme: light;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: rgba(8, 140, 106, 0.25);
+  color: #141829;
+}
+
+/* ─── Custom utilities ─────────────────────────────────────────────── */
+
 .input-design {
   @apply px-3 py-3.5 w-full text-sm rounded-[6px]
          bg-gray-100 text-gray-800 placeholder-gray-400
@@ -19,6 +30,86 @@
   @apply block text-gray-600 font-medium;
 }
 
-/* .input-design {
-  @apply px-3 py-2 border rounded-[4px] text-sm bg-white text-black focus:ring-2 focus:ring-primary w-full focus:outline-none;
-} */
+/* Glass card — use on dark backgrounds */
+.glass-card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Glass card — light variant for use on cream backgrounds */
+.glass-card-light {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+/* Glowing primary button halo */
+.glow-primary {
+  box-shadow: 0 0 20px 4px rgba(8, 140, 106, 0.35),
+              0 4px 24px rgba(8, 140, 106, 0.25);
+}
+
+/* Mesh gradient — dark hero */
+.mesh-gradient-dark {
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 0%, rgba(8, 140, 106, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 50% at 10% 80%, rgba(8, 140, 106, 0.12) 0%, transparent 60%),
+    #141829;
+}
+
+/* Mesh gradient — light section */
+.mesh-gradient-light {
+  background:
+    radial-gradient(ellipse 70% 50% at 80% 20%, rgba(8, 140, 106, 0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 5% 90%, rgba(8, 140, 106, 0.05) 0%, transparent 55%),
+    #faf7f1;
+}
+
+/* Noise texture overlay — apply as pseudo or child */
+.noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Animated gradient border */
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
+/* Pulsing glow ring */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 16px 2px rgba(8, 140, 106, 0.4); }
+  50%       { box-shadow: 0 0 30px 6px rgba(8, 140, 106, 0.65); }
+}
+
+.glow-pulse {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+/* Shimmer sweep */
+@keyframes shimmer {
+  from { background-position: -200% center; }
+  to   { background-position: 200% center; }
+}
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    #088c6a 0%,
+    #4dffc6 40%,
+    #088c6a 60%,
+    #088c6a 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}

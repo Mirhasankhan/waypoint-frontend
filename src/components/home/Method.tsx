@@ -5,7 +5,7 @@ import { Cpu, FileText, MessagesSquare } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Container from "@/utils/Container";
 import Eyebrow from "./Eyebrow";
-import { fadeUp, staggerContainer, viewportOnce } from "./motion";
+import { fadeUp, staggerContainer, staggerFast, viewportOnce } from "./motion";
 
 type Step = {
   icon: LucideIcon;
@@ -40,8 +40,22 @@ const steps: Step[] = [
 
 const Method = () => {
   return (
-    <section id="method" className="bg-cream-100 py-20 md:py-28">
-      <Container>
+    <section id="method" className="relative overflow-hidden py-20 md:py-28"
+      style={{
+        background: "linear-gradient(160deg, #f4f0e8 0%, #edf5f1 60%, #f4f0e8 100%)",
+      }}
+    >
+      {/* Decorative glow */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-0 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 -top-px h-48 w-96 -translate-x-1/2 rounded-full bg-primary/8 blur-3xl"
+      />
+
+      <Container className="relative">
         <motion.div
           initial="hidden"
           whileInView="show"
@@ -73,35 +87,63 @@ const Method = () => {
           initial="hidden"
           whileInView="show"
           viewport={viewportOnce}
-          variants={staggerContainer}
-          className="relative mt-16 grid gap-10 md:grid-cols-3 md:gap-8"
+          variants={staggerFast}
+          className="relative mt-20 grid gap-12 md:grid-cols-3 md:gap-8"
         >
-          {/* connecting hairline across steps (desktop) */}
+          {/* Animated connector line (desktop) */}
           <div
             aria-hidden
-            className="pointer-events-none absolute left-0 right-0 top-8 hidden h-px bg-gradient-to-r from-transparent via-ink/12 to-transparent md:block"
-          />
+            className="pointer-events-none absolute left-[16.67%] right-[16.67%] top-9 hidden h-px md:block"
+          >
+            <div className="h-full bg-gradient-to-r from-primary/20 via-primary/60 to-primary/20" />
+            <motion.div
+              className="absolute inset-y-0 left-0 bg-primary/80"
+              initial={{ width: "0%" }}
+              whileInView={{ width: "100%" }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 1.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </div>
 
-          {steps.map((step) => {
+          {steps.map((step, i) => {
             const Icon = step.icon;
             return (
               <motion.div
                 key={step.index}
                 variants={fadeUp}
-                className="relative flex flex-col items-center text-center md:items-start md:text-left"
+                className="group relative flex flex-col items-center text-center md:items-start md:text-left"
               >
                 <div className="relative">
-                  <span className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-ink text-primary shadow-lg shadow-ink/20">
+                  {/* Icon container */}
+                  <motion.span
+                    className="relative z-10 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl bg-ink text-primary shadow-xl shadow-ink/25 transition-all duration-300 group-hover:bg-ink-700 group-hover:shadow-2xl"
+                    whileHover={{ scale: 1.08, rotate: -3 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    style={{
+                      boxShadow: "0 8px 32px rgba(20,24,41,0.22), 0 0 0 1px rgba(255,255,255,0.06)",
+                    }}
+                  >
                     <Icon className="h-6 w-6" />
-                  </span>
-                  <span className="absolute -right-2 -top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white shadow-md">
+                  </motion.span>
+                  {/* Step number badge */}
+                  <motion.span
+                    className="absolute -right-2.5 -top-2.5 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white shadow-md shadow-primary/40"
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ type: "spring", delay: 0.3 + i * 0.15, stiffness: 260, damping: 18 }}
+                  >
                     {step.index}
-                  </span>
+                  </motion.span>
+                  {/* Glow ring on hover */}
+                  <div className="absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{ boxShadow: "0 0 0 4px rgba(8,140,106,0.15)" }}
+                  />
                 </div>
-                <h3 className="mt-6 font-display text-xl font-medium text-ink">
+                <h3 className="mt-7 font-display text-xl font-medium text-ink">
                   {step.title}
                 </h3>
-                <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/60 md:max-w-none">
+                <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/58 md:max-w-none">
                   {step.description}
                 </p>
               </motion.div>
